@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpticsPro | ප්‍රකාශ විද්‍යාව</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Noto Sans Sinhala', sans-serif;
+            margin: 0;
+            display: flex;
+            background-color: var(--bg-light);
+            color: #1e293b;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar Styles --- */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--white);
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            position: relative;
+            z-index: 100;
+        }
+
+        #sidebar.collapsed {
+            margin-left: calc(var(--sidebar-width) * -1);
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .menu-section {
+            padding: 0 16px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .menu-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin: 20px 0 8px 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: #475569;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-item i { font-size: 1.25rem; margin-right: 12px; }
+
+        .nav-item:hover { background: #f1f5f9; color: var(--primary); }
+
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .submenu { margin-left: 20px; border-left: 2px solid #e2e8f0; }
+
+        /* --- Top Navigation --- */
+        .main-container {
+            flex-grow: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            height: 64px;
+            background: var(--white);
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            justify-content: space-between;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        /* --- Content Area --- */
+        .content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .page { display: none; max-width: 1000px; margin: 0 auto; }
+        .page.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Professional Slide Styling --- */
+        .slide-container {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .slide-title {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slide-image-box {
+            width: 100%;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .slide-image-box img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+        }
+            .img-label {
+        font-weight: 600;
+        color: var(--accent);
+        background: #eef2ff;
+        display: inline-block;
+        padding: 2px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin-bottom: 10px;
+    }
+    .instrument-category h2 {
+        font-size: 1.4rem;
+        margin-top: 20px;
+    }
+    /* Lightbox Background */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    padding-top: 50px; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    background-color: rgba(15, 23, 42, 0.95); /* Dark blue-black overlay */
+    backdrop-filter: blur(5px); /* Blurs the background for a pro look */
+}
+
+/* The Image itself */
+.modal-content {
+    margin: auto;
+    display: block;
+    max-width: 90%;
+    max-height: 85vh;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    animation: zoomIn 0.3s ease;
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* The Close Button (Cross Mark) */
+.close-modal {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    color: #f1f5f9;
+    font-size: 60px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.close-modal:hover {
+    color: var(--primary);
+}
+
+/* Update your existing img-container styles to show a pointer */
+.img-container img {
+    cursor: zoom-in;
+    transition: 0.3s;
+}
+
+.img-container img:hover {
+    opacity: 0.8;
+}
+    .main-eye-diagram {
+        background: radial-gradient(circle, #ffffff 0%, #f0f7ff 100%) !important;
+        border: 1px solid #dbeafe;
+    }
+    
+    .instrument-info p {
+        line-height: 1.6;
+        margin-top: 5px;
+    }
+        .hero-section {
+        text-align: center;
+        padding: 40px 0;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .welcome-title {
+        font-size: 3rem;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        margin-bottom: 10px;
+        color:#000;
+    }
+
+    .animated-underline {
+        height: 4px;
+        width: 100px;
+        background: var(--primary);
+        margin: 0 auto 20px;
+        border-radius: 2px;
+        animation: expandWidth 1s ease-in-out forwards;
+    }
+
+    .welcome-text {
+        font-size: 1.2rem;
+        color: var(--text-light);
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.8;
+    }
+
+    /* Video Section Styling */
+    .video-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-top: 50px;
+        animation: fadeInUp 1s ease-out 0.3s backwards;
+    }
+
+    .video-card {
+        background: var(--white);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #f1f5f9;
+    }
+
+    .video-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+    }
+
+    .video-header {
+        padding: 15px 20px;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .video-container {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #000;
+    }
+
+    .video-container video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .video-desc {
+        padding: 15px 20px;
+        font-size: 0.95rem;
+        color: var(--text-light);
+        border-top: 1px solid #f1f5f9;
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes expandWidth {
+        from { width: 0; }
+        to { width: 100px; }
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 800px) {
+        .video-grid { grid-template-columns: 1fr; }
+        .welcome-title { font-size: 2rem; }
+    }
+        .section-subtitle {
+        font-size: 1.5rem;
+        color: var(--text-dark);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-left: 10px;
+        border-left: 4px solid var(--primary);
+    }
+
+    .rule-card {
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .rule-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+    }
+
+    .rule-header {
+        margin-bottom: 15px;
+    }
+
+    .rule-hint {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        margin-top: 8px;
+        line-height: 1.5;
+    }
+
+    .rule-card img {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+    }
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <i class="ph-fill ph-lightbulb"></i>
+            <span>OpticsPro</span>
+        </div>
+        
+        <div class="menu-section">
+            <div class="nav-item active" onclick="showPage('home')">
+                <i class="ph ph-house"></i> මුල් පිටුව (Home)
+            </div>
+            
+            <div class="menu-label">අධ්‍යයන ඒකක</div>
+            
+            <div class="nav-item" onclick="toggleSub('lens-sub')">
+                <i class="ph ph-circle-half"></i> කාච (Lenses)
+            </div>
+            <div id="lens-sub" class="submenu">
+                <div class="nav-item" onclick="showPage('convex-lens')">උත්තල කාච</div>
+                <div class="nav-item" onclick="showPage('concave-lens')">අවතල කාච</div>
+            </div>
+
+            <div class="nav-item" onclick="toggleSub('mirror-sub')">
+                <i class="ph ph-intersect"></i> දර්පණ (Mirrors)
+            </div>
+            <div id="mirror-sub" class="submenu" style="display:none">
+                <div class="nav-item" onclick="showPage('convex-mirror')">උත්තල දර්පණ</div>
+                <div class="nav-item" onclick="showPage('concave-mirror')">අවතල දර්පණ</div>
+            </div>
+
+            <!-- <div class="nav-item"><i class="ph ph-eye"></i> ඇස (The Eye) -->
+
+            <div class="nav-item" onclick="toggleSub('eye-sub')">
+                <i class="ph ph-eye"></i> ඇස (The Eye)
+            </div>
+                <div id="eye-sub" class="submenu" style="display:none">
+                    <div class="nav-item" onclick="showPage('eyes')">ඇස පිළිබඳ</div>
+                    <div class="nav-item" onclick="showPage('longsee')">දුර දෘෂ්ටිකත්වය</div>
+                    <div class="nav-item" onclick="showPage('shortsee')">අවිදුර දෘෂ්ටිකත්වය</div>
+                </div>
+            
+
+            <div class="nav-item" onclick="showPage('instruments')"><i class="ph ph-microscope"></i> උපකරණ</div>
+            <div class="nav-item" onclick="showPage('additional')"><i class="ph ph-info"></i> අමතර</div>
+
+            <div class="menu-label">වෙනත්</div>
+            <div class="nav-item" onclick="showPage('about')"><i class="ph ph-info"></i> විස්තර (About)</div>
+        </div>
+    </aside>
+
+        <div class="main-container">
+            <header>
+                <button class="toggle-btn" onclick="toggleSidebar()">
+                    <i class="ph ph-list"></i>
+                </button>
+                <div class="user-meta">ආයුබෝවන්, USER 0.001</div>
+            </header>
+
+            <main class="content">
+                
+                <div id="home" class="page active">
+        <div class="hero-section">
+            <h1 class="welcome-title">ආයුබෝවන්!</h1>
+            <div class="animated-underline"></div>
+            <p class="welcome-text">ඔප්ටික්ස් ප්‍රෝ (OpticsPro) වෙත සාදරයෙන් පිළිගනිමු. ප්‍රකාශ විද්‍යාව පිළිබඳ සියලුම කරුණු සහ රේඛා සටහන් අධ්‍යයනය කිරීමට වම්පස ඇති මෙනුවෙන් ඔබට අවශ්‍ය ඒකකය තෝරාගන්න.</p>
+        </div>
+
+        <div class="video-grid">
+            <div class="video-card">
+                <div class="video-header">
+                    <i class="ph ph-play-circle"></i>
+                    <span>උත්තල කාචයකින් ආලෝක කිරණ ගමන් කරන ආකාරය</span>
+                </div>
+                <div class="video-container">
+                    <video controls autoplay muted loop poster="Light/video_thumb1.jpg">
+                        <source src="Light/rec1.mp4" type="video/mp4">
+                        ඔබගේ බ්‍රවුසරය මෙම වීඩියෝවට සහය නොදක්වයි.
+                    </video>
+                </div>
+                <!-- <p class="video-desc">ආලෝකයේ වර්තනය සහ පරාවර්තනය පිළිබඳ මූලික සිද්ධාන්ත.</p> -->
+            </div>
+
+            <div class="video-card">
+                <div class="video-header">
+                    <i class="ph ph-play-circle"></i>
+                    <span>සංයුක්ත අණ්වීක්ෂයකින් ආලෝක කිරණක් ගමන් කරන ආකාරය</span>
+                </div>
+                <div class="video-container">
+                    <video controls autoplay muted loop poster="Light/video_thumb1.jpg">
+                        <source src="Light/rec2.mp4" type="video/mp4">
+                        ඔබගේ බ්‍රවුසරය මෙම වීඩියෝවට සහය නොදක්වයි.
+                    </video>
+                </div>
+                <!-- <p class="video-desc">සංයුක්ත අණ්වීක්ෂයකින් ආලෝක කිරණක් ගමන් කරන ආකාරය</p> -->
+            </div>
+        </div>
+</div>
+
+            <div id="convex-lens" class="page">
+                <h1 class="slide-title">උත්තල කාච (Convex Lenses)</h1>
+                
+                <div class="slide-container">
+                    <h3>01. වස්තුව 2F ට දුරින් ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide1.JPG" alt="Slide 1" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>02. වස්තුව 2F මත ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide2.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>03. වස්තුව F හා 2F අතර ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide3.JPG" alt="Slide 1" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>04. වස්තුව F මත ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide4.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+                
+                <div class="slide-container">
+                    <h3>05. වස්තුව F හා ප්‍රකාශ කේන්ද්‍රය අතර ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide5.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                </div>
+
+            <div id="concave-lens" class="page">
+                <h1 class="slide-title">අවතල කාච (Concave Lenses)</h1>
+                
+                <div class="slide-container">
+                    <h3>01. වස්තුව 2F ට දුරින් ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide6.JPG" alt="Slide 1" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>02. වස්තුව 2F මත ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide7.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>03. වස්තුව F හා 2F අතර ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide8.JPG" alt="Slide 1" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>04. වස්තුව F මත ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide9.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+                
+                <div class="slide-container">
+                    <h3>05. වස්තුව F හා ප්‍රකාශ කේන්ද්‍රය අතර ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide10.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+            </div>
+
+            <div id='convex-mirror' class="page">
+                <h1 class="slide-title">උත්තල දර්පණ (Convex Mirrors)</h1>
+
+                <div class="slide-container">
+                    <h3>01. වස්තුව ප්‍රකාශ කේන්ද්‍රයට දුරින් ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide11.JPG" alt="Slide 1" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>02. වස්තුව ප්‍රකාශ කේන්ද්‍රය මත ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide12.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>03. වස්තුව ප්‍රකාශ කේන්ද්‍රය හා නාභිය අතර ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide13.JPG" alt="Slide 1" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container">
+                    <h3>04. වස්තුව නාභිය මත ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide14.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+                
+                <div class="slide-container">
+                    <h3>05. වස්තුව නාභිය හා දර්පණය අතර ඇති අවස්ථාව</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide15.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                </div>
+            </div>
+
+            <div id="concave-mirror" class="page">
+                <h1 class="slide-title">අවතල දර්පණ (Concave Mirrors)</h1>
+
+                <h3>වස්තුව කෙසේ තැබුව ද ප්‍රතිබිම්භය, කාචය හා නාභිය අතර පිහිටයි.</h3>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide16.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide17.JPG" alt="Slide 2" onclick="openLightbox(this)">
+                    </div>
+            </div>
+
+            <div id="longsee" class="page">
+            <h1 class="slide-title">
+                <i class="ph-fill ph-eye"></i> දුර දෘෂ්ටිකත්වය (Hyperopia)
+            </h1>
+
+            <div class="slide-container">
+                <h3>රෝගී තත්ත්වය හැඳින්වීම</h3>
+                <p>දුර ඇති වස්තූන් පැහැදිලිව පෙනෙන නමුත්, ළඟ ඇති වස්තූන් අපැහැදිලි ලෙස පෙනීමේ තත්ත්වය <b>දුර දෘෂ්ටිකත්වය</b> ලෙස හැඳින්වේ.</p>
+                
+                <div class="content-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                    <div class="info-box" style="background: #fff4f4; padding: 15px; border-radius: 12px; border-left: 5px solid #ef4444;">
+                        <h4 style="margin-top: 0; color: #b91c1c;">හේතු:</h4>
+                        <ul style="padding-left: 20px; font-size: 0.95rem;">
+                            <li>අක්ෂි ගෝලය කෙටි වීම.</li>
+                            <li>අක්ෂි කාචයේ වක්‍රතාව අඩු වීම (නාභීය දුර වැඩි වීම).</li>
+                        </ul>
+                    </div>
+                    <div class="info-box" style="background: #f0fdf4; padding: 15px; border-radius: 12px; border-left: 5px solid #22c55e;">
+                        <h4 style="margin-top: 0; color: #15803d;">නිවැරදි කිරීම:</h4>
+                        <p style="font-size: 0.95rem;">සුදුසු නාභීය දුරක් සහිත <b>උත්තල කාච (Convex Lenses)</b> සහිත උපැස් පාවිච්චි කිරීම මගින් මෙම දෝෂය නිවැරදි කළ හැක.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-container">
+                <h3>කිරණ සටහන - දෝෂය සහ නිවැරදි කිරීම</h3>
+                
+                <div class="slide-image-box">
+                    <img src="Light/Slide20.JPG" alt="hyperopia" onclick="openLightbox(this)">
+
+                </div>
+            </div>
+        </div>
+
+        <div id="shortsee" class="page">
+            <h1 class="slide-title">
+                <i class="ph-fill ph-eye-closed"></i> අවිදුර දෘෂ්ටිකත්වය (Myopia)
+            </h1>
+
+            <div class="slide-container">
+                <h3>රෝගී තත්ත්වය හැඳින්වීම</h3>
+                <p>ළඟ ඇති වස්තූන් පැහැදිලිව පෙනෙන නමුත්, දුර ඇති වස්තූන් අපැහැදිලි ලෙස පෙනීමේ තත්ත්වය <b>අවිදුර දෘෂ්ටිකත්වය</b> ලෙස හැඳින්වේ.</p>
+                
+                <div class="content-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                    <div class="info-box" style="background: #fff4f4; padding: 15px; border-radius: 12px; border-left: 5px solid #ef4444;">
+                        <h4 style="margin-top: 0; color: #b91c1c;">හේතු:</h4>
+                        <ul style="padding-left: 20px; font-size: 0.95rem;">
+                            <li>අක්ෂි ගෝලය දිගින් වැඩි වීම.</li>
+                            <li>අක්ෂි කාචයේ වක්‍රතාව වැඩි වීම (නාභීය දුර අඩු වීම).</li>
+                        </ul>
+                    </div>
+                    <div class="info-box" style="background: #f0fdf4; padding: 15px; border-radius: 12px; border-left: 5px solid #22c55e;">
+                        <h4 style="margin-top: 0; color: #15803d;">නිවැරදි කිරීම:</h4>
+                        <p style="font-size: 0.95rem;">සුදුසු නාභීය දුරක් සහිත <b>අවතල කාච (Concave Lenses)</b> සහිත උපැස් පාවිච්චි කිරීම මගින් මෙම දෝෂය නිවැරදි කළ හැක.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-container">
+                <h3>කිරණ සටහන - දෝෂය සහ නිවැරදි කිරීම</h3>
+                
+                <div class="slide-image-box">
+                    <img src="Light/Slide19.JPG" alt="Myopia" onclick="openLightbox(this)">
+                </div>
+            </div>
+        </div>
+
+        <div id="instruments" class="page">
+    <h1 class="slide-title">
+        <i class="ph-fill ph-microscope"></i> ප්‍රකාශ උපකරණ (Optical Instruments)
+    </h1>
+
+    <div class="instrument-category">
+        <h2 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;">සරල අණ්වීක්ෂය (Simple Microscope)</h2>
+        
+        <div class="slide-container">
+            <span class="category-name">සාමාන්‍ය සීරුමාරුව (ප්‍රතිබිම්භය අපරිමිතයේදී)</span>
+            <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                <div class="slide-image-box">
+                    <img src="Light/Slide23.JPG" alt="simple microscope" onclick="openLightbox(this)">
+                    
+                </div>
+                <div class="slide-image-box">
+                    <img src="Light/Slide24.JPG" alt="simple microscope" onclick="openLightbox(this)">
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-container">
+            <span class="category-name">අසාමාන්‍ය සීරුමාරුව (ප්‍රතිබිම්භය ආසන්න ලක්ෂ්‍යයේදී)</span>
+            <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                <div class="slide-image-box">
+                    <img src="Light/Slide25.JPG" alt="simple microscope" onclick="openLightbox(this)">
+                    
+                </div>
+                <div class="slide-image-box">
+                    <img src="Light/Slide26.JPG" alt="simple microscope" onclick="openLightbox(this)">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="instrument-category" style="margin-top: 40px;">
+        <h2 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;">සංයුක්ත අණ්වීක්ෂය (Compound Microscope)</h2>
+        
+        <div class="slide-container">
+            <span class="category-name">සාමාන්‍ය සීරුමාරුව</span>
+            <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                <div class="slide-image-box">
+                    <img src="Light/Slide27.JPG" alt="Compound microscope" onclick="openLightbox(this)">
+                    
+                </div>
+                <div class="slide-image-box">
+                    <img src="Light/Slide28.JPG" alt="Compound microscope" onclick="openLightbox(this)">
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-container">
+            <span class="category-name">අසාමාන්‍ය සීරුමාරුව</span>
+            <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                <div class="slide-image-box">
+                    <img src="Light/Slide29.JPG" alt="Compound microscope" onclick="openLightbox(this)">
+                    
+                </div>
+                <div class="slide-image-box">
+                    <img src="Light/Slide30.JPG" alt="Compound microscope" onclick="openLightbox(this)">
+                    
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+    <div class="instrument-category" style="margin-top: 40px;">
+        <h2 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;">තාරකා විද්‍යා දුරේක්ෂය (Astronomical Telescope)</h2>
+        
+        <div class="slide-container">
+            <span class="category-name">සාමාන්‍ය සීරුමාරුව</span>
+            <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                <div class="slide-image-box">
+                    <img src="Light/Slide31.JPG" alt="Telescope" onclick="openLightbox(this)">
+                    
+                </div>
+                <div class="slide-image-box">
+                    <img src="Light/Slide32.JPG" alt="Telescope" onclick="openLightbox(this)">
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-container">
+            <span class="category-name">අසාමාන්‍ය සීරුමාරුව</span>
+            <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                <div class="slide-image-box">
+                    <img src="Light/Slide33.JPG" alt="Telescope" onclick="openLightbox(this)">
+                    
+                </div>
+                <div class="slide-image-box">
+                    <img src="Light/Slide34.JPG" alt="Telescope" onclick="openLightbox(this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="instrument-category" style="margin-top: 40px;">
+        <h2 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;">භූ දුරේක්ෂය (Terrestrial Telescope)</h2>
+        <div class="slide-container">
+            <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="slide-image-box">
+                    <img src="Light/Slide35.JPG" alt="Telescope" onclick="openLightbox(this)">
+                    
+                </div>
+                <div class="slide-image-box">
+                    <img src="Light/Slide36.JPG" alt="Telescope" onclick="openLightbox(this)">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <div id="eyes" class="page">
+    <h1 class="slide-title">
+        <i class="ph-fill ph-eye"></i> මානව ඇස (The Human Eye)
+    </h1>
+
+    <div class="slide-container">
+        <div class="instrument-info" style="margin-bottom: 25px;">
+            <h3 style="color: var(--primary); margin-bottom: 10px;">01. ඇසෙහි ව්‍යුහය සහ ක්‍රියාකාරිත්වය</h3>
+            <p>මානව ඇස යනු ආලෝකයට සංවේදී ඉන්ද්‍රියයක් වන අතර, එමගින් වස්තුවක සැබෑ, යටිකුරු ප්‍රතිබිම්භයක් රෙටිනාව (දෘෂ්ටි විතානය) මත ඇති කරයි.</p>
+        </div>
+
+        <div class="slide-image-box main-eye-diagram">
+            <span class="img-label">ඇසෙහි ව්‍යුහය (Anatomy of the Eye)</span>
+            <img src="Light/Slide18.JPG" alt="මානව ඇසෙහි ව්‍යුහය" onclick="openLightbox(this)" style="max-height: 400px;">
+        </div>
+    </div>
+            <div class="slide-image-box">
+                <span class="img-label">උස සමාන වස්තූන් විවිධ උසවලින් පෙනීම</span>
+                <img src="Light/Slide22.JPG" alt="ප්‍රතිබිම්භ සෑදීම" onclick="openLightbox(this)">
+            </div>
+            <div class="slide-image-box">
+                <span class="img-label">උස අසමාන වස්තූන් සමාන උසින් පෙනීම</span>
+                <img src="Light/Slide21.JPG" alt="ප්‍රතිබිම්භ සෑදීම" onclick="openLightbox(this)">
+            </div>
+
+    <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        
+        <div class="slide-container" style="margin-bottom: 0;">
+            <div class="instrument-info">
+                <h3 style="color: var(--primary); font-size: 1.1rem;">02. නේත්‍ර අවප්‍රතිසංයෝජනය</h3>
+                <p style="font-size: 0.9rem; color: var(--text-light);">විවිධ දුරවල ඇති වස්තූන් පැහැදිලිව බැලීම සඳහා අක්ෂි කාචයේ නාභීය දුර වෙනස් කරගැනීමේ හැකියාව.</p>
+            </div>
+            <div class="slide-image-box">
+                <span class="img-label">නේත්‍ර අවප්‍රතිසංයෝජනය (Accommodation)</span>
+                <img src="Light/Slide37.png" alt="නේත්‍ර අවප්‍රතිසංයෝජනය" onclick="openLightbox(this)">
+            </div>
+        </div>
+
+        <div class="slide-container" style="margin-bottom: 0;">
+            <div class="instrument-info">
+                <h3 style="color: var(--primary); font-size: 1.1rem;">03. දෘෂ්ටි විතානය මත ප්‍රතිබිම්භ සෑදීම</h3>
+                <p style="font-size: 0.9rem; color: var(--text-light);">වස්තුවක සිට පැමිණෙන කිරණ වර්තනය වී දෘෂ්ටි විතානය මත නාභිගත වන ආකාරය මෙහි දැක්වේ.</p>
+            </div>
+            <div class="slide-image-box">
+                <span class="img-label">ප්‍රතිබිම්භ සෑදීම (Image Formation)</span>
+                <img src="Light/Slide38.png" alt="ප්‍රතිබිම්භ සෑදීම" onclick="openLightbox(this)">
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+            <div id="additional" class="page">
+    <h1 class="slide-title">
+        <i class="ph-fill ph-scroll"></i> කාච හා දර්පණ සඳහා කිරණ සටහන් ඇඳීමේ නීති
+    </h1>
+
+    <div class="content-wrapper">
+        
+        <div class="rules-section">
+            <h2 class="section-subtitle"><i class="ph ph-circle-half"></i> කාච සඳහා නීති (Rules for Lenses)</h2>
+            <div class="slide-container rule-card">
+                <div class="rule-header">
+                    <span class="img-label">උත්තල හා අවතල කාච</span>
+                    <p class="rule-hint">ප්‍රධාන අක්ෂයට සමාන්තරව එන කිරණ, ප්‍රකාශ කේන්ද්‍රය හරහා යන කිරණ සහ නාභිය හරහා යන කිරණ වර්තනය වන ආකාරය.</p>
+                </div>
+                <div class="slide-image-box">
+                    <img src="Light/Slide39.png" alt="උත්තල හා අවතල කාච සඳහා නීති රීති" onclick="openLightbox(this)">
+                </div>
+            </div>
+        </div>
+
+        <div class="rules-section" style="margin-top: 40px;">
+            <h2 class="section-subtitle"><i class="ph ph-intersect"></i> දර්පණ සඳහා නීති (Rules for Mirrors)</h2>
+            
+            <div class="grid-2-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                
+                <div class="slide-container rule-card">
+                    <div class="rule-header">
+                        <span class="img-label" style="background: #fee2e2; color: #b91c1c;">අවතල දර්පණ</span>
+                        <p class="rule-hint">සමාන්තර කිරණ නාභිය මතට පරාවර්තනය වීම.</p>
+                    </div>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide40.png" alt="අවතල දර්පණ සඳහා නීති රීති" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                <div class="slide-container rule-card">
+                    <div class="rule-header">
+                        <span class="img-label" style="background: #e0e7ff; color: #3730a3;">උත්තල දර්පණ</span>
+                        <p class="rule-hint">සමාන්තර කිරණ නාභියේ සිට විහිදී යන ලෙස පරාවර්තනය වීම.</p>
+                    </div>
+                    <div class="slide-image-box">
+                        <img src="Light/Slide41.png" alt="උත්තල දර්පණ සඳහා නීති රීති" onclick="openLightbox(this)">
+                    </div>
+                </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+            <div id="about" class="page">
+                <h1>About This Project</h1>
+                <p>මෙම මෘදුකාංගය අධ්‍යාපනික කටයුතු සඳහා සකස් කරන ලද්දකි.</p>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        function toggleSub(id) {
+            const sub = document.getElementById(id);
+            sub.style.display = sub.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update Active Menu State
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+        // Function to open the lightbox
+        function openLightbox(imgElement) {
+            const modal = document.getElementById("imageModal");
+            const modalImg = document.getElementById("fullImage");
+            const captionText = document.getElementById("caption");
+
+            modal.style.display = "block";
+            modalImg.src = imgElement.src; // Copy clicked image source to modal
+            captionText.innerHTML = imgElement.alt; // Optional: use Alt text as caption
+        }
+
+        // Function to close the lightbox
+        function closeLightbox() {
+            document.getElementById("imageModal").style.display = "none";
+        }
+
+        // Close when clicking anywhere outside the image
+        window.onclick = function(event) {
+            const modal = document.getElementById("imageModal");
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+
+    <div id="imageModal" class="modal">
+    <span class="close-modal" onclick="closeLightbox()">&times;</span>
+    <img class="modal-content" id="fullImage">
+    <div id="caption"></div>
+</div>
+</body>
+</html>
